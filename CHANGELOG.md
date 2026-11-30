@@ -7,6 +7,12 @@ a tento projekt dodržuje [Semantic Versioning](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+### Security
+- **Snyk: dočasná ignorace nálezů acl/attr v base image** (30.11.2026)
+  - Nový `.snyk` ignoruje na 90 dní (do 28.02.2027) CVE-2026-54369, CVE-2026-54370 (`libacl1`) a CVE-2026-54371 (`libattr1`) z `python:3.14-slim`. Debian 13 je vede jako `no-dsa` – oprava (acl 2.4.0, attr 2.6.0) je jen ve forky/sid a do trixie přijde až point releasem, takže v image ji zatím nainstalovat nejde. Knihovny odebrat nejde, závisí na nich coreutils, tar, sed a passwd
+  - Ignorace je bezpečná, protože zranitelné cesty v kontejneru nic nevolá: nástroje `getfacl`/`setfacl`/`chacl`/`getfattr`/`setfattr` v image nejsou a Python s knihovnami nelinkuje. Vypršení je schválně krátké, aby se nález znovu ukázal a po vydání opravy stačil build s `--pull`
+  - Návrh Snyku přejít na `python:3.16-rc-alpine` jsme nepřijali: jde o předběžnou verzi Pythonu a projekt Alpine opustil kvůli kompilaci závislostí a vykreslování PDF. Nižší počet nálezů u Alpine je hlavně jiným způsobem evidence
+
 ### Added
 - **Potvrzení příjemky hlídá cenu řádově mimo obvyklou** (09.11.2026)
   - Potvrzovací stránka porovná cenu každé položky s **mediánem potvrzených nákupů** suroviny ve stejné jídelně (aspoň 3 příjemky, jedna příjemka = jeden vzorek, jen ceny ve stejné skladové jednotce – kvůli tomu si položka příjemky nově pamatuje skladovou jednotku, za kterou je cena). Cena 10× vyšší nebo nižší se ukáže v červeném rámečku s obvyklou cenou a příjemka jde potvrdit až po zaškrtnutí, že je cena ověřená na dokladu
